@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/yashvardhanarora/notes-cli/internal/cmd/add"
+	"github.com/yashvardhanarora/notes-cli/internal/cmd/dashboard"
 	"github.com/yashvardhanarora/notes-cli/internal/cmd/edit"
 	"github.com/yashvardhanarora/notes-cli/internal/cmd/list"
 	"github.com/yashvardhanarora/notes-cli/internal/cmd/rm"
@@ -29,6 +30,7 @@ Commands:
   edit <id> [--title t] [--tags a,b] [--body text] [--json]
                                                     update fields, or open in $EDITOR with no flags
   rm <id> [--json]                                  delete a note
+  dashboard [--addr host:port]                      serve the local web dashboard
   version                                           print version
 
 Run 'notes <command> --help' for details on a command.
@@ -55,6 +57,8 @@ func dispatch(args []string, stdin io.Reader, stdout io.Writer) error {
 		return edit.Run(rest, stdin, stdout)
 	case "rm":
 		return rm.Run(rest, stdin, stdout)
+	case "dashboard":
+		return dashboard.Run(rest, stdin, stdout)
 	case "version", "--version", "-v":
 		fmt.Fprintf(stdout, "notes %s\n", version)
 		return nil

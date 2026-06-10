@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notes</title>
+<style>
+  :root {
+    --bg: #11151c; --panel: #181d26; --border: #2a3140; --fg: #d6dde8;
+    --muted: #8593a8; --accent: #6ea8fe; --danger: #e5707a; --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; height: 100vh; font: 15px/1.6 -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  aside { width: 300px; min-width: 220px; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--panel); }
+  aside header { padding: 14px 16px 8px; }
+  aside h1 { font-size: 17px; margin: 0 0 10px; letter-spacing: .03em; }
+  #search { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--fg); outline: none; }
+  #search:focus { border-color: var(--accent); }
+  #tags { padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); cursor: pointer; background: none; }
+  .tag.active { border-color: var(--accent); color: var(--accent); }
+  #list { overflow-y: auto; flex: 1; }
+  .item { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .item:hover, .item.active { background: #1f2632; }
+  .item .t { font-weight: 600; }
+  .item .m { font-size: 12px; color: var(--muted); }
+  main { flex: 1; overflow-y: auto; padding: 28px 40px; }
+  #meta { display: flex; gap: 12px; align-items: baseline; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  #actions { margin-left: auto; display: flex; gap: 8px; }
+  #actions button { border: 1px solid var(--border); background: none; color: var(--muted); padding: 4px 12px; border-radius: var(--radius); cursor: pointer; font-size: 13px; }
+  #actions button:hover { color: var(--fg); border-color: var(--muted); }
+  #actions #del:hover { color: var(--danger); border-color: var(--danger); }
+  #content { max-width: 760px; }
+  #content h1, #content h2 { line-height: 1.3; }
+  #content pre { background: var(--panel); padding: 12px 16px; border-radius: var(--radius); overflow-x: auto; }
+  #content code { background: var(--panel); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+  #content pre code { padding: 0; }
+  #content a { color: var(--accent); }
+  #content blockquote { border-left: 3px solid var(--border); margin-left: 0; padding-left: 14px; color: var(--muted); }
+  #content pre.mermaid { background: none; text-align: center; }
+  #empty { color: var(--muted); margin-top: 30vh; text-align: center; }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>&#128221; notes</h1>
+    <input id="search" type="search" placeholder="Search notes&hellip;" autocomplete="off">
+  </header>
+  <nav id="tags"></nav>
+  <div id="list"></div>
+</aside>
+<main>
+  <div id="empty">Select a note</div>
+  <div id="view" hidden>
+    <div id="meta">
+      <span id="dates"></span><span id="notetags"></span>
+      <span id="actions"><button id="del" title="Delete note">Delete</button></span>
+    </div>
+    <article id="content"></article>
+  </div>
+</main>
+<script src="/assets/marked.min.js"></script>
+<script src="/assets/mermaid.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+const $ = (s) => document.querySelector(s);
+let activeTag = '', activeId = '', allTags = new Set();
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function refresh() {
+  const params = new URLSearchParams();
+  if ($('#search').value) params.set('q', $('#search').value);
+  if (activeTag) params.set('tag', activeTag);
+  const notes = await api('/api/notes?' + params);
+  notes.forEach(n => (n.tags || []).forEach(t => allTags.add(t)));
+  renderTags();
+  $('#list').innerHTML = '';
+  for (const n of notes) {
+    const el = document.createElement('div');
+    el.className = 'item' + (n.id === activeId ? ' active' : '');
+    el.innerHTML = `<div class="t"></div><div class="m"></div>`;
+    el.querySelector('.t').textContent = n.title;
+    el.querySelector('.m').textContent = new Date(n.updated).toLocaleDateString() +
+      ((n.tags || []).length ? ' · ' + n.tags.join(', ') : '');
+    el.onclick = () => open(n.id);
+    $('#list').appendChild(el);
+  }
+}
+
+function renderTags() {
+  const nav = $('#tags');
+  nav.innerHTML = '';
+  for (const t of [...allTags].sort()) {
+    const b = document.createElement('button');
+    b.className = 'tag' + (t === activeTag ? ' active' : '');
+    b.textContent = t;
+    b.onclick = () => { activeTag = activeTag === t ? '' : t; refresh(); };
+    nav.appendChild(b);
+  }
+}
+
+async function open(id) {
+  const n = await api('/api/notes/' + id);
+  activeId = id;
+  $('#empty').hidden = true;
+  $('#view').hidden = false;
+  $('#dates').textContent = 'updated ' + new Date(n.updated).toLocaleString();
+  $('#notetags').textContent = (n.tags || []).join(', ');
+  await renderMarkdown('# ' + n.title + '\n\n' + (n.body || ''));
+  refresh();
+}
+
+async function renderMarkdown(md) {
+  $('#content').innerHTML = marked.parse(md);
+  // Convert fenced mermaid blocks to mermaid-renderable elements.
+  for (const code of $('#content').querySelectorAll('code.language-mermaid')) {
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.textContent = code.textContent;
+    code.closest('pre').replaceWith(pre);
+  }
+  await mermaid.run({ nodes: $('#content').querySelectorAll('pre.mermaid') });
+}
+
+$('#del').onclick = async () => {
+  if (!activeId || !confirm('Delete this note?')) return;
+  await api('/api/notes/' + activeId, { method: 'DELETE' });
+  activeId = '';
+  $('#view').hidden = true;
+  $('#empty').hidden = false;
+  refresh();
+};
+
+$('#search').oninput = () => refresh();
+refresh();
+</script>
+</body>
+</html>

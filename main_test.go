@@ -32,8 +32,8 @@ func TestDispatchHelpListsAllCommands(t *testing.T) {
 	for _, args := range [][]string{nil, {"--help"}, {"help"}} {
 		var out bytes.Buffer
 		dispatch(args, strings.NewReader(""), &out)
-		for _, cmd := range []string{"add", "list", "search", "show", "edit", "rm", "version"} {
-			if !strings.Contains(out.String(), cmd) {
+		for _, cmd := range []string{"add", "list", "search", "show", "edit", "rm", "dashboard", "version"} {
+			if !strings.Contains(out.String(), "\n  "+cmd) {
 				t.Errorf("dispatch(%v) help missing %q:\n%s", args, cmd, out.String())
 			}
 		}
