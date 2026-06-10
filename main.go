@@ -2,6 +2,8 @@
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -71,9 +73,18 @@ func dispatch(args []string, stdin io.Reader, stdout io.Writer) error {
 	}
 }
 
+// exitCode maps a dispatch error to a process exit code; --help is success.
+func exitCode(err error) int {
+	if err == nil || errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	return 1
+}
+
 func main() {
-	if err := dispatch(os.Args[1:], os.Stdin, os.Stdout); err != nil {
+	err := dispatch(os.Args[1:], os.Stdin, os.Stdout)
+	if code := exitCode(err); code != 0 {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(code)
 	}
 }

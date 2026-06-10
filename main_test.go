@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"errors"
+	"flag"
 	"strings"
 	"testing"
 )
@@ -37,6 +39,20 @@ func TestDispatchHelpListsAllCommands(t *testing.T) {
 				t.Errorf("dispatch(%v) help missing %q:\n%s", args, cmd, out.String())
 			}
 		}
+	}
+}
+
+func TestDispatchCommandHelpIsNotAnError(t *testing.T) {
+	var out bytes.Buffer
+	err := dispatch([]string{"list", "--help"}, strings.NewReader(""), &out)
+	if !errors.Is(err, flag.ErrHelp) {
+		t.Errorf("err = %v, want flag.ErrHelp", err)
+	}
+	if exitCode(err) != 0 {
+		t.Errorf("exitCode = %d, want 0 for --help", exitCode(err))
+	}
+	if err := dispatch([]string{"bogus"}, strings.NewReader(""), &out); exitCode(err) != 1 {
+		t.Errorf("exitCode for unknown command = %d, want 1", exitCode(err))
 	}
 }
 
