@@ -41,8 +41,11 @@ changelog:
       - "^docs"
       - "^test"
 
+# skip_upload until the macagent48/homebrew-tap repo exists and the
+# TAP_GITHUB_TOKEN secret is set on this repo.
 homebrew_casks:
   - name: notes
+    skip_upload: true
     repository:
       owner: macagent48
       name: homebrew-tap

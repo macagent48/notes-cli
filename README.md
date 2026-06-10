@@ -13,7 +13,7 @@ a local web dashboard — built for humans at the terminal _and_ AI agents via
 
 ## Install
 
-**Homebrew**
+**Homebrew** _(coming soon — tap not yet published)_
 
 ```sh
 brew install macagent48/tap/notes
