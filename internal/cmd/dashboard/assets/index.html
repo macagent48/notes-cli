@@ -10,6 +10,7 @@
     --muted: #8593a8; --accent: #6ea8fe; --danger: #e5707a; --radius: 8px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; display: flex; height: 100vh; font: 15px/1.6 -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
   aside { width: 300px; min-width: 220px; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--panel); }
   aside header { padding: 14px 16px 8px; }
@@ -39,6 +40,16 @@
   #content blockquote { border-left: 3px solid var(--border); margin-left: 0; padding-left: 14px; color: var(--muted); }
   #content pre.mermaid { background: none; text-align: center; }
   #empty { color: var(--muted); margin-top: 30vh; text-align: center; }
+  #mindmapbtn { margin-top: 10px; width: 100%; border: 1px solid var(--border); background: none; color: var(--muted); padding: 6px; border-radius: var(--radius); cursor: pointer; }
+  #mindmapbtn:hover, #mindmapbtn.active { color: var(--accent); border-color: var(--accent); }
+  #editor { display: flex; flex-direction: column; gap: 10px; max-width: 760px; margin-top: 14px; }
+  #editor input, #editor textarea { font: inherit; background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; outline: none; }
+  #editor input:focus, #editor textarea:focus { border-color: var(--accent); }
+  #editor textarea { min-height: 50vh; font-family: ui-monospace, monospace; font-size: 14px; resize: vertical; }
+  #editor .row { display: flex; gap: 8px; justify-content: flex-end; }
+  #editor .row button { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 16px; cursor: pointer; background: none; color: var(--muted); }
+  #editor #save { background: var(--accent); border-color: var(--accent); color: #0b0e14; font-weight: 600; }
+  #mindmap { text-align: center; }
 </style>
 </head>
 <body>
@@ -46,6 +57,7 @@
   <header>
     <h1>&#128221; notes</h1>
     <input id="search" type="search" placeholder="Search notes&hellip;" autocomplete="off">
+    <button id="mindmapbtn" title="Mindmap of all notes by tag">&#129504; Mindmap</button>
   </header>
   <nav id="tags"></nav>
   <div id="list"></div>
@@ -55,10 +67,17 @@
   <div id="view" hidden>
     <div id="meta">
       <span id="dates"></span><span id="notetags"></span>
-      <span id="actions"><button id="del" title="Delete note">Delete</button></span>
+      <span id="actions"><button id="edit" title="Edit note">Edit</button><button id="del" title="Delete note">Delete</button></span>
     </div>
     <article id="content"></article>
+    <div id="editor" hidden>
+      <input id="edittitle" placeholder="Title">
+      <input id="edittags" placeholder="Tags (comma-separated)">
+      <textarea id="editbody" placeholder="Markdown body&hellip;"></textarea>
+      <div class="row"><button id="cancel">Cancel</button><button id="save">Save</button></div>
+    </div>
   </div>
+  <div id="mindmap" hidden></div>
 </main>
 <script src="/assets/marked.min.js"></script>
 <script src="/assets/mermaid.min.js"></script>
@@ -109,6 +128,11 @@ function renderTags() {
 async function open(id) {
   const n = await api('/api/notes/' + id);
   activeId = id;
+  editing = null;
+  $('#editor').hidden = true;
+  $('#content').hidden = false;
+  $('#mindmap').hidden = true;
+  $('#mindmapbtn').classList.remove('active');
   $('#empty').hidden = true;
   $('#view').hidden = false;
   $('#dates').textContent = 'updated ' + new Date(n.updated).toLocaleString();
@@ -128,6 +152,69 @@ async function renderMarkdown(md) {
   }
   await mermaid.run({ nodes: $('#content').querySelectorAll('pre.mermaid') });
 }
+
+let editing = null; // full note currently in the editor
+
+$('#edit').onclick = async () => {
+  if (!activeId) return;
+  editing = await api('/api/notes/' + activeId);
+  $('#edittitle').value = editing.title;
+  $('#edittags').value = (editing.tags || []).join(', ');
+  $('#editbody').value = editing.body || '';
+  $('#content').hidden = true;
+  $('#editor').hidden = false;
+};
+
+$('#cancel').onclick = () => {
+  editing = null;
+  $('#editor').hidden = true;
+  $('#content').hidden = false;
+};
+
+$('#save').onclick = async () => {
+  if (!editing) return;
+  await api('/api/notes/' + editing.id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: $('#edittitle').value.trim(),
+      tags: $('#edittags').value.split(',').map(t => t.trim()).filter(Boolean),
+      body: $('#editbody').value,
+    }),
+  });
+  const id = editing.id;
+  editing = null;
+  $('#editor').hidden = true;
+  $('#content').hidden = false;
+  await open(id);
+};
+
+$('#mindmapbtn').onclick = async () => {
+  const showing = !$('#mindmap').hidden;
+  $('#mindmap').hidden = showing;
+  $('#mindmapbtn').classList.toggle('active', !showing);
+  $('#view').hidden = !showing || !activeId;
+  $('#empty').hidden = showing ? !activeId : true;
+  if (showing) return;
+  // Build a mermaid mindmap: root -> tag -> note titles.
+  const notes = await api('/api/notes');
+  const byTag = new Map();
+  for (const n of notes) {
+    const tags = (n.tags || []).length ? n.tags : ['untagged'];
+    for (const t of tags) {
+      if (!byTag.has(t)) byTag.set(t, []);
+      byTag.get(t).push(n.title);
+    }
+  }
+  const clean = (s) => s.replace(/[(){}\[\]"`:;]/g, ' ').trim() || 'untitled';
+  let src = 'mindmap\n  root((notes))\n';
+  for (const [tag, titles] of [...byTag.entries()].sort()) {
+    src += '    ' + clean(tag) + '\n';
+    for (const title of titles) src += '      ' + clean(title) + '\n';
+  }
+  const { svg } = await mermaid.render('mindmapsvg', src);
+  $('#mindmap').innerHTML = svg;
+};
 
 $('#del').onclick = async () => {
   if (!activeId || !confirm('Delete this note?')) return;

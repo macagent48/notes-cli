@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/yashvardhanarora/notes-cli/internal/note"
 )
@@ -52,6 +53,34 @@ func Handler(s *note.Store) http.Handler {
 		n, err := s.Load(r.PathValue("id"))
 		if err != nil {
 			http.Error(w, "note not found", http.StatusNotFound)
+			return
+		}
+		writeJSON(w, n)
+	})
+
+	mux.HandleFunc("PUT /api/notes/{id}", func(w http.ResponseWriter, r *http.Request) {
+		n, err := s.Load(r.PathValue("id"))
+		if err != nil {
+			http.Error(w, "note not found", http.StatusNotFound)
+			return
+		}
+		var in struct {
+			Title string   `json:"title"`
+			Tags  []string `json:"tags"`
+			Body  string   `json:"body"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			http.Error(w, "bad JSON: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		if in.Title != "" {
+			n.Title = in.Title
+		}
+		n.Tags = in.Tags
+		n.Body = in.Body
+		n.Updated = time.Now().UTC().Truncate(time.Second)
+		if err := s.Save(n); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 		writeJSON(w, n)

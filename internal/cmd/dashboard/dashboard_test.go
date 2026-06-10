@@ -97,6 +97,35 @@ func TestAPIDeleteNote(t *testing.T) {
 	}
 }
 
+func TestAPIUpdateNote(t *testing.T) {
+	s, ts := newServer(t)
+	body := strings.NewReader(`{"title":"Renamed","tags":["x","y"],"body":"new body\n"}`)
+	req, _ := http.NewRequest(http.MethodPut, ts.URL+"/api/notes/go-patterns", body)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("PUT: status %d", resp.StatusCode)
+	}
+	n, err := s.Load("go-patterns")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n.Title != "Renamed" || n.Body != "new body\n" || strings.Join(n.Tags, ",") != "x,y" {
+		t.Errorf("note = %+v", n)
+	}
+	if !n.Updated.After(n.Created) {
+		t.Errorf("updated %v not bumped", n.Updated)
+	}
+
+	req, _ = http.NewRequest(http.MethodPut, ts.URL+"/api/notes/missing", strings.NewReader(`{"title":"x"}`))
+	resp, _ = http.DefaultClient.Do(req)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("PUT missing: status %d, want 404", resp.StatusCode)
+	}
+}
+
 func TestServesEmbeddedUI(t *testing.T) {
 	_, ts := newServer(t)
 	resp, err := http.Get(ts.URL + "/")
