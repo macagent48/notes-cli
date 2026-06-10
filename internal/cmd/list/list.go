@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 // Run lists notes, newest first. Usage: notes list [--tag t] [--json].

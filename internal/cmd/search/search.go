@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 // Run searches notes by case-insensitive substring across title, body and

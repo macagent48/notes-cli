@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 func TestAddCreatesNote(t *testing.T) {

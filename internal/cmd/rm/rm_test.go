@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 func seed(t *testing.T) *note.Store {

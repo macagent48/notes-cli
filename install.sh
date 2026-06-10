@@ -1,9 +1,9 @@
 #!/bin/sh
 # Install the latest notes release binary.
-# Usage: curl -fsSL https://raw.githubusercontent.com/yashvardhanarora/notes-cli/main/install.sh | sh
+# Usage: curl -fsSL https://raw.githubusercontent.com/macagent48/notes-cli/main/install.sh | sh
 set -eu
 
-REPO="yashvardhanarora/notes-cli"
+REPO="macagent48/notes-cli"
 INSTALL_DIR="${NOTES_INSTALL_DIR:-/usr/local/bin}"
 
 os=$(uname -s | tr '[:upper:]' '[:lower:]')

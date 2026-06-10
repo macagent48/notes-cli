@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 // Run deletes a note. Usage: notes rm <id> [--json].

@@ -44,10 +44,10 @@ changelog:
 homebrew_casks:
   - name: notes
     repository:
-      owner: yashvardhanarora
+      owner: macagent48
       name: homebrew-tap
       token: "{{ .Env.TAP_GITHUB_TOKEN }}"
-    homepage: https://github.com/yashvardhanarora/notes-cli
+    homepage: https://github.com/macagent48/notes-cli
     description: Markdown notes with tags, full-text search and a local web dashboard
     license: MIT
     # The release binaries are not notarized; strip the quarantine bit.

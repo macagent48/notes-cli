@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 // Run prints one note. Usage: notes show <id> [--json].

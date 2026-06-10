@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 //go:embed assets

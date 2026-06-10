@@ -16,25 +16,25 @@ a local web dashboard — built for humans at the terminal _and_ AI agents via
 **Homebrew**
 
 ```sh
-brew install yashvardhanarora/tap/notes
+brew install macagent48/tap/notes
 ```
 
 **curl | sh** (macOS/Linux)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/yashvardhanarora/notes-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/macagent48/notes-cli/main/install.sh | sh
 ```
 
 **go install**
 
 ```sh
-go install github.com/yashvardhanarora/notes-cli@latest
+go install github.com/macagent48/notes-cli@latest
 # installs as notes-cli; symlink if you prefer the short name:
 ln -s "$(go env GOPATH)/bin/notes-cli" "$(go env GOPATH)/bin/notes"
 ```
 
 **Download a binary** from
-[GitHub Releases](https://github.com/yashvardhanarora/notes-cli/releases) —
+[GitHub Releases](https://github.com/macagent48/notes-cli/releases) —
 prebuilt for macOS, Linux and Windows (amd64 + arm64). Unpack and put `notes`
 on your `PATH`.
 

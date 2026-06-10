@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 // Run edits a note. With --title/--tags/--body it updates fields in place;

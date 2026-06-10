@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yashvardhanarora/notes-cli/internal/note"
+	"github.com/macagent48/notes-cli/internal/note"
 )
 
 func newServer(t *testing.T) (*note.Store, *httptest.Server) {

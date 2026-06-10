@@ -8,13 +8,13 @@ import (
 	"io"
 	"os"
 
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/add"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/dashboard"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/edit"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/list"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/rm"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/search"
-	"github.com/yashvardhanarora/notes-cli/internal/cmd/show"
+	"github.com/macagent48/notes-cli/internal/cmd/add"
+	"github.com/macagent48/notes-cli/internal/cmd/dashboard"
+	"github.com/macagent48/notes-cli/internal/cmd/edit"
+	"github.com/macagent48/notes-cli/internal/cmd/list"
+	"github.com/macagent48/notes-cli/internal/cmd/rm"
+	"github.com/macagent48/notes-cli/internal/cmd/search"
+	"github.com/macagent48/notes-cli/internal/cmd/show"
 )
 
 // version is overridden at release time via -ldflags "-X main.version=...".
